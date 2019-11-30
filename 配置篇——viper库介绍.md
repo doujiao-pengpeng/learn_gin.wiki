@@ -66,3 +66,38 @@ if err := viper.ReadInConfig(); err != nil {
 
 // Config file found and successfully parsed
 ```
+
+#### 2.5 环境变量
+
+> viper对环境变量大小写敏感
+
+viper有5种方法与环境变量交互：
+- AutomaticEnv()
+- BindEnv(string...) : error
+- SetEnvPrefix(string)
+- SetEnvKeyReplacer(string...) *strings.Replacer
+- AllowEmptyEnv(bool)
+
+viper通过`SetEnvPrefix`来确保环境变量是唯一的，`BindEnv`和`AutomaticEnv`都会使用这个前缀.
+
+一般了解`AutomaticEnv()`即可。
+``` go
+viper.SetEnvPrefix("spf")
+BindEnv("id")
+os.Setenv("SPF_ID", "13")
+id := Get("id") // 13
+```
+
+#### 2.6 viper和命令行参数Flags协作
+
+viper支持命令行参数，尤其是，支持`Pflags`。
+
+和`BindEnv()`一样，这个值不会在`BindEnv`的时候被设置，而是在访问获取它的时候才设置。这意味着你可以尽可能早地声明它，甚至在`init()`函数中。
+``` go
+pflag.Int("flagname", 1234, "help message for flagname")
+
+pflag.Parse()
+viper.BindPFlags(pflag.CommandLine)
+
+i := viper.GetInt("flagname") // retrieve values from viper instead of pflag
+```
